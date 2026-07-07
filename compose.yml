@@ -1,0 +1,163 @@
+name: shopease
+
+x-service-environment: &service-environment
+  CONFIG_SERVER_URL: http://config-server:8888
+  EUREKA_URL: http://service-registry:8761/eureka/
+  DB_HOST: mysql
+  DB_USER: shopease
+  DB_PASSWORD: ${MYSQL_PASSWORD:-shopease}
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+
+x-service-dependencies: &service-dependencies
+  config-server:
+    condition: service_healthy
+  service-registry:
+    condition: service_healthy
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_USER: shopease
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-shopease}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  kafka:
+    image: apache/kafka:4.0.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    ports:
+      - "29092:29092"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "8025:8025"
+
+  service-registry:
+    build:
+      context: .
+      args:
+        MODULE: service-registry
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8761/actuator/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  config-server:
+    build:
+      context: .
+      args:
+        MODULE: config-server
+    ports:
+      - "8888:8888"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8888/actuator/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  api-gateway:
+    build:
+      context: .
+      args:
+        MODULE: api-gateway
+    environment: *service-environment
+    ports:
+      - "8080:8080"
+    depends_on: *service-dependencies
+
+  user-service:
+    build:
+      context: .
+      args:
+        MODULE: user-service
+    environment: *service-environment
+    depends_on:
+      <<: *service-dependencies
+      mysql:
+        condition: service_healthy
+
+  product-service:
+    build:
+      context: .
+      args:
+        MODULE: product-service
+    environment: *service-environment
+    depends_on:
+      <<: *service-dependencies
+      mysql:
+        condition: service_healthy
+
+  order-service:
+    build:
+      context: .
+      args:
+        MODULE: order-service
+    environment: *service-environment
+    depends_on:
+      <<: *service-dependencies
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+  payment-service:
+    build:
+      context: .
+      args:
+        MODULE: payment-service
+    environment: *service-environment
+    depends_on:
+      <<: *service-dependencies
+      mysql:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: .
+      args:
+        MODULE: notification-service
+    environment:
+      <<: *service-environment
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      MAIL_HOST: ${MAIL_HOST:-mailhog}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@shopease.local}
+    depends_on:
+      <<: *service-dependencies
+      kafka:
+        condition: service_healthy
+
+volumes:
+  mysql-data:

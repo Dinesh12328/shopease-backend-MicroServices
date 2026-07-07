@@ -1,0 +1,12 @@
+target/
+**/target/
+.idea/
+.vscode/
+.agents/
+.codex/
+outputs/
+work/
+*.iml
+*.log
+.env
+data/
