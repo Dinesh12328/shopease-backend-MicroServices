@@ -71,6 +71,7 @@ docker compose up --build
 
 Useful URLs:
 
+- Interactive frontend: <http://localhost:8080>
 - Eureka dashboard: <http://localhost:8761>
 - API Gateway health: <http://localhost:8080/actuator/health>
 - Config sample: <http://localhost:8888/api-gateway/default>
@@ -91,6 +92,17 @@ docker compose down -v
 ## Example API flow
 
 All public calls go through the API Gateway.
+
+The browser UI is available at <http://localhost:8080>. It lets you:
+
+- load and create shoppers
+- view products
+- add products
+- place confirmed or declined test orders
+- view order history for a user
+- check gateway and service health
+
+The UI is served by the API Gateway from `api-gateway/src/main/resources/static`, so it uses the same origin as the API routes and does not need separate CORS setup.
 
 List products:
 
@@ -125,6 +137,7 @@ curl.exe -X POST http://localhost:8080/orders/api/orders -H "Content-Type: appli
 ## Main implementation notes
 
 - The gateway exposes routes such as `/products/api/products`, `/orders/api/orders`, `/payments/api/pay`, and `/users/api/profile`.
+- The gateway also serves the interactive frontend at `/` and exposes Notification Service status through `/notifications/api/notifications/status`.
 - The order service uses OpenFeign to reserve product stock and call payment.
 - If payment is not confirmed, the order service releases reserved stock.
 - When an order is confirmed, the order service publishes an `order-events` Kafka message.

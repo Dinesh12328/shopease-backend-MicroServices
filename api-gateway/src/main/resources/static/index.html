@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ShopEase Control Center</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="hero">
+            <nav class="topbar">
+                <div class="brand">
+                    <span class="brand-mark">SE</span>
+                    <span>
+                        <strong>ShopEase</strong>
+                        <small>Microservices Control Center</small>
+                    </span>
+                </div>
+                <div class="topbar-actions">
+                    <button class="ghost-button" id="refreshButton" type="button">Refresh data</button>
+                    <button class="primary-button" id="healthButton" type="button">Check services</button>
+                </div>
+            </nav>
+
+            <section class="hero-grid">
+                <div>
+                    <p class="eyebrow">Gateway powered frontend</p>
+                    <h1>Place orders, manage products, and watch the microservices flow.</h1>
+                    <p class="hero-copy">
+                        This interface is served by the API Gateway and talks to User, Product,
+                        Order, Payment, and Notification services through the gateway routes.
+                    </p>
+                </div>
+                <div class="flow-card">
+                    <span>User places order</span>
+                    <span>API Gateway</span>
+                    <span>Order Service</span>
+                    <span>Product + Payment</span>
+                    <span>Kafka Notification</span>
+                </div>
+            </section>
+        </header>
+
+        <main>
+            <section class="status-strip" id="toast" aria-live="polite">
+                Ready. Start the backend stack, then refresh data.
+            </section>
+
+            <section class="dashboard-grid">
+                <article class="panel profile-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">Shopper</p>
+                            <h2>User profile</h2>
+                        </div>
+                        <span class="badge" id="profileBadge">User #1</span>
+                    </div>
+
+                    <label for="currentUserId">Current user ID</label>
+                    <div class="inline-control">
+                        <input id="currentUserId" type="number" min="1" value="1">
+                        <button id="loadProfileButton" type="button">Load</button>
+                    </div>
+
+                    <div class="profile-card" id="profileCard">
+                        <strong>Waiting for profile...</strong>
+                        <span>Start services and refresh.</span>
+                    </div>
+
+                    <form id="userForm" class="stacked-form">
+                        <h3>Create shopper</h3>
+                        <input id="newUserName" type="text" placeholder="Name" required>
+                        <input id="newUserEmail" type="email" placeholder="Email" required>
+                        <button class="primary-button" type="submit">Create user</button>
+                    </form>
+                </article>
+
+                <article class="panel health-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">System</p>
+                            <h2>Service health</h2>
+                        </div>
+                    </div>
+                    <div id="healthList" class="health-list">
+                        <div class="health-row muted">Click “Check services”.</div>
+                    </div>
+                    <p class="hint">
+                        If a service is down, the UI will keep running and show the failing call.
+                    </p>
+                </article>
+            </section>
+
+            <section class="content-grid">
+                <article class="panel products-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">Catalog</p>
+                            <h2>Products</h2>
+                        </div>
+                    </div>
+                    <div id="productsList" class="products-list"></div>
+
+                    <form id="productForm" class="stacked-form split-form">
+                        <h3>Add product</h3>
+                        <input id="productName" type="text" placeholder="Product name" required>
+                        <input id="productPrice" type="number" min="0.01" step="0.01" placeholder="Price" required>
+                        <input id="productStock" type="number" min="0" step="1" placeholder="Stock" required>
+                        <button class="primary-button" type="submit">Add product</button>
+                    </form>
+                </article>
+
+                <article class="panel order-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">Checkout</p>
+                            <h2>Place order</h2>
+                        </div>
+                    </div>
+
+                    <form id="orderForm" class="stacked-form">
+                        <label for="orderUserId">User ID</label>
+                        <input id="orderUserId" type="number" min="1" value="1" required>
+
+                        <label for="orderEmail">Email</label>
+                        <input id="orderEmail" type="email" value="demo@shopease.local" required>
+
+                        <label for="orderProductId">Product ID</label>
+                        <input id="orderProductId" type="number" min="1" value="1" required>
+
+                        <label for="orderQuantity">Quantity</label>
+                        <input id="orderQuantity" type="number" min="1" value="1" required>
+
+                        <label for="paymentMethod">Payment method</label>
+                        <select id="paymentMethod" required>
+                            <option value="card">Card - confirm payment</option>
+                            <option value="upi">UPI - confirm payment</option>
+                            <option value="decline-card">Decline test path</option>
+                        </select>
+
+                        <button class="primary-button large-button" type="submit">Place order</button>
+                    </form>
+
+                    <div class="event-note">
+                        <strong>After success:</strong>
+                        Order Service reserves stock, Payment Service confirms payment,
+                        then Kafka sends the event to Notification Service.
+                    </div>
+                </article>
+            </section>
+
+            <section class="panel orders-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">History</p>
+                        <h2>Orders for selected user</h2>
+                    </div>
+                    <button id="loadOrdersButton" type="button">Reload orders</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTable">
+                            <tr>
+                                <td colspan="6" class="empty-cell">No orders loaded yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

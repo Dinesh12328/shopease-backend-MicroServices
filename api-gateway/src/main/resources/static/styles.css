@@ -1,0 +1,468 @@
+:root {
+    color-scheme: light;
+    --bg: #f5f7fb;
+    --bg-soft: #ffffff;
+    --ink: #172033;
+    --muted: #667085;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --accent: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --line: #dce3ef;
+    --shadow: 0 24px 80px rgba(23, 32, 51, 0.12);
+    --radius: 24px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.16), transparent 32rem),
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.16), transparent 28rem),
+        var(--bg);
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    border: 0;
+    border-radius: 999px;
+    padding: 0.78rem 1.05rem;
+    color: var(--ink);
+    background: #eef3ff;
+    cursor: pointer;
+    transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.16);
+}
+
+button:disabled {
+    cursor: wait;
+    opacity: 0.68;
+}
+
+input,
+select {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 0.88rem 1rem;
+    color: var(--ink);
+    background: #fff;
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: rgba(37, 99, 235, 0.72);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+label {
+    color: var(--muted);
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.app-shell {
+    width: min(1180px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 28px 0 44px;
+}
+
+.hero {
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.62);
+    border-radius: 32px;
+    padding: 24px;
+    color: #fff;
+    background:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 64, 175, 0.9)),
+        linear-gradient(135deg, #0f172a, #2563eb);
+    box-shadow: var(--shadow);
+}
+
+.topbar,
+.panel-heading,
+.inline-control,
+.topbar-actions,
+.brand {
+    display: flex;
+    align-items: center;
+}
+
+.topbar {
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.brand {
+    gap: 0.8rem;
+}
+
+.brand-mark {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 16px;
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    color: #0f172a;
+    background: #fff;
+}
+
+.brand small {
+    display: block;
+    margin-top: 0.15rem;
+    color: rgba(255, 255, 255, 0.68);
+}
+
+.topbar-actions {
+    gap: 0.8rem;
+    flex-wrap: wrap;
+}
+
+.primary-button {
+    color: #fff;
+    background: var(--primary);
+}
+
+.primary-button:hover {
+    background: var(--primary-dark);
+}
+
+.ghost-button {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+    gap: 2rem;
+    align-items: end;
+    margin-top: 56px;
+}
+
+.eyebrow {
+    margin: 0 0 0.55rem;
+    color: var(--primary);
+    font-size: 0.76rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.hero .eyebrow {
+    color: #93c5fd;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin-top: 0;
+}
+
+h1 {
+    max-width: 780px;
+    margin-bottom: 1rem;
+    font-size: clamp(2.1rem, 5vw, 4.7rem);
+    line-height: 0.98;
+    letter-spacing: -0.06em;
+}
+
+h2 {
+    margin-bottom: 0;
+    font-size: 1.45rem;
+    letter-spacing: -0.03em;
+}
+
+h3 {
+    margin-bottom: 0.25rem;
+}
+
+.hero-copy {
+    max-width: 680px;
+    margin-bottom: 0;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 1.08rem;
+}
+
+.flow-card {
+    display: grid;
+    gap: 0.8rem;
+    padding: 1.2rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(14px);
+}
+
+.flow-card span {
+    position: relative;
+    display: block;
+    padding: 0.75rem 0.85rem;
+    border-radius: 16px;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.status-strip {
+    margin: 20px 0;
+    border-radius: 18px;
+    padding: 1rem 1.15rem;
+    color: #1e3a8a;
+    background: #dbeafe;
+    border: 1px solid #bfdbfe;
+}
+
+.status-strip.success {
+    color: #065f46;
+    background: #d1fae5;
+    border-color: #a7f3d0;
+}
+
+.status-strip.error {
+    color: #991b1b;
+    background: #fee2e2;
+    border-color: #fecaca;
+}
+
+.dashboard-grid,
+.content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    gap: 20px;
+}
+
+.content-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(340px, 0.8fr);
+    margin-top: 20px;
+}
+
+.panel {
+    border: 1px solid rgba(220, 227, 239, 0.88);
+    border-radius: var(--radius);
+    padding: 22px;
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 16px 50px rgba(23, 32, 51, 0.08);
+}
+
+.panel-heading {
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.badge {
+    border-radius: 999px;
+    padding: 0.45rem 0.75rem;
+    color: #075985;
+    background: #e0f2fe;
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.inline-control {
+    gap: 0.6rem;
+    margin: 0.45rem 0 1rem;
+}
+
+.inline-control input {
+    max-width: 150px;
+}
+
+.profile-card {
+    display: grid;
+    gap: 0.25rem;
+    margin-bottom: 1.2rem;
+    border-radius: 18px;
+    padding: 1rem;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+}
+
+.profile-card strong {
+    font-size: 1.1rem;
+}
+
+.profile-card span,
+.hint,
+.event-note {
+    color: var(--muted);
+}
+
+.stacked-form {
+    display: grid;
+    gap: 0.8rem;
+}
+
+.split-form {
+    margin-top: 1.2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+}
+
+.health-list {
+    display: grid;
+    gap: 0.65rem;
+}
+
+.health-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-radius: 16px;
+    padding: 0.78rem 0.9rem;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+}
+
+.health-row::after {
+    content: attr(data-status);
+    border-radius: 999px;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.health-row.up::after {
+    color: #065f46;
+    background: #d1fae5;
+}
+
+.health-row.down::after {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.products-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+}
+
+.product-card {
+    display: grid;
+    gap: 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 1rem;
+    background: #f8fafc;
+}
+
+.product-card strong {
+    font-size: 1.08rem;
+}
+
+.product-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--muted);
+}
+
+.price {
+    color: #0f766e;
+    font-weight: 900;
+}
+
+.large-button {
+    justify-self: start;
+    padding-inline: 1.3rem;
+}
+
+.event-note {
+    margin-top: 1rem;
+    border-radius: 18px;
+    padding: 1rem;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+}
+
+.orders-panel {
+    margin-top: 20px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 0.9rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    white-space: nowrap;
+}
+
+th {
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.empty-cell {
+    color: var(--muted);
+    text-align: center;
+}
+
+.status-pill {
+    border-radius: 999px;
+    padding: 0.32rem 0.62rem;
+    color: #065f46;
+    background: #d1fae5;
+    font-size: 0.78rem;
+    font-weight: 900;
+}
+
+@media (max-width: 860px) {
+    .topbar,
+    .hero-grid,
+    .dashboard-grid,
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .hero-grid {
+        margin-top: 36px;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+}

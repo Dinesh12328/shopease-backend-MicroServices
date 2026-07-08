@@ -29,5 +29,11 @@ spring:
             - Path=/payments/**
           filters:
             - StripPrefix=1
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/notifications/**
+          filters:
+            - StripPrefix=1
       default-filters:
         - AddResponseHeader=X-ShopEase-Gateway, true
