@@ -19,6 +19,7 @@ services:
     image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: shopease_bootstrap
       MYSQL_USER: shopease
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-shopease}
     ports:

@@ -95,13 +95,17 @@ All public calls go through the API Gateway.
 
 The browser UI is available at <http://localhost:8080>. It lets you:
 
-- load and create shoppers
-- view products
+- browse/search/filter products
+- add products to a cart
+- checkout one or more cart lines
+- load, create, and switch shoppers
 - add products
 - place confirmed or declined test orders
 - view order history for a user
+- check payment status for an order
 - check gateway and service health
 - run an endpoint smoke test from the Testing panel
+- inspect live API calls in the API console
 
 The UI is served by the API Gateway from `api-gateway/src/main/resources/static`, so it uses the same origin as the API routes and does not need separate CORS setup.
 
@@ -124,9 +128,11 @@ The smoke test checks:
 
 - API Gateway health
 - User profile lookup
+- User listing
 - Product listing
 - Product creation
 - Confirmed order placement
+- Payment status lookup
 - Order history lookup
 - Notification service status
 
@@ -162,7 +168,7 @@ curl.exe -X POST http://localhost:8080/orders/api/orders -H "Content-Type: appli
 
 ## Main implementation notes
 
-- The gateway exposes routes such as `/products/api/products`, `/orders/api/orders`, `/payments/api/pay`, and `/users/api/profile`.
+- The gateway exposes routes such as `/products/api/products`, `/orders/api/orders`, `/payments/api/pay`, `/payments/api/payments/{orderId}`, `/users/api/profile`, and `/users/api/users`.
 - The gateway also serves the interactive frontend at `/` and exposes Notification Service status through `/notifications/api/notifications/status`.
 - The order service uses OpenFeign to reserve product stock and call payment.
 - If payment is not confirmed, the order service releases reserved stock.

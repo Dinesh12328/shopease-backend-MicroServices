@@ -73,6 +73,11 @@ Add-Check "User profile" {
     "user=$($profile.id), email=$($profile.email)"
 }
 
+Add-Check "User list" {
+    $users = Invoke-ShopEaseJson -Path "/users/api/users"
+    "$($users.Count) user(s)"
+}
+
 Add-Check "Product list" {
     $products = Invoke-ShopEaseJson -Path "/products/api/products"
     "$($products.Count) product(s)"
@@ -101,6 +106,15 @@ Add-Check "Place confirmed order" {
         paymentMethod = "card"
     }
     "order=$($script:createdOrder.id), status=$($script:createdOrder.status)"
+}
+
+Add-Check "Payment status" {
+    if ($null -eq $script:createdOrder) {
+        throw "No created order available for payment status test"
+    }
+
+    $payment = Invoke-ShopEaseJson -Path "/payments/api/payments/$($script:createdOrder.id)"
+    "payment=$($payment.paymentId), status=$($payment.status)"
 }
 
 Add-Check "Order history" {

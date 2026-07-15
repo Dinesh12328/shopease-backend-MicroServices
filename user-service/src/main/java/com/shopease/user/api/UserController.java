@@ -5,6 +5,7 @@ import com.shopease.user.domain.UserRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,6 +30,11 @@ public class UserController {
         return repository.findById(userId)
             .map(UserResponse::from)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+    }
+
+    @GetMapping("/users")
+    List<UserResponse> all() {
+        return repository.findAll().stream().map(UserResponse::from).toList();
     }
 
     @PostMapping("/users")

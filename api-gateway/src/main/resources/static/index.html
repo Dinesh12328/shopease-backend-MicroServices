@@ -3,62 +3,93 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ShopEase Control Center</title>
+    <title>ShopEase Interactive Console</title>
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
     <div class="app-shell">
         <header class="hero">
             <nav class="topbar">
-                <div class="brand">
+                <a class="brand" href="#top" aria-label="ShopEase home">
                     <span class="brand-mark">SE</span>
                     <span>
                         <strong>ShopEase</strong>
-                        <small>Microservices Control Center</small>
+                        <small>Interactive Microservices Storefront</small>
                     </span>
-                </div>
+                </a>
+
                 <div class="topbar-actions">
-                    <button class="ghost-button" id="refreshButton" type="button">Refresh data</button>
-                    <button class="ghost-button" id="endpointTestButton" type="button">Run endpoint tests</button>
-                    <button class="primary-button" id="healthButton" type="button">Check services</button>
+                    <span class="system-pill" id="globalStatus">Checking services...</span>
+                    <button class="ghost-button" id="refreshButton" type="button">Refresh</button>
+                    <button class="ghost-button" id="endpointTestButton" type="button">Run tests</button>
+                    <button class="primary-button" id="healthButton" type="button">Service health</button>
                 </div>
             </nav>
 
-            <section class="hero-grid">
-                <div>
-                    <p class="eyebrow">Gateway powered frontend</p>
-                    <h1>Place orders, manage products, and watch the microservices flow.</h1>
+            <section class="hero-grid" id="top">
+                <div class="hero-copy-wrap">
+                    <p class="eyebrow">API Gateway frontend</p>
+                    <h1>Shop, checkout, test APIs, and watch each microservice respond.</h1>
                     <p class="hero-copy">
-                        This interface is served by the API Gateway and talks to User, Product,
-                        Order, Payment, and Notification services through the gateway routes.
+                        This is a real interactive UI served by the Gateway. Browse products,
+                        add them to cart, place orders, test payment paths, inspect health,
+                        and follow API calls in the live console.
                     </p>
+                    <div class="hero-actions">
+                        <a class="primary-button link-button" href="#catalog">Start shopping</a>
+                        <a class="ghost-button link-button" href="#testing">Open endpoint tests</a>
+                    </div>
                 </div>
-                <div class="flow-card">
-                    <span>User places order</span>
-                    <span>API Gateway</span>
-                    <span>Order Service</span>
-                    <span>Product + Payment</span>
-                    <span>Kafka Notification</span>
+
+                <div class="service-flow-card">
+                    <div class="flow-node active">Browser UI</div>
+                    <div class="flow-line"></div>
+                    <div class="flow-node">API Gateway</div>
+                    <div class="flow-line"></div>
+                    <div class="flow-node">Order Service</div>
+                    <div class="flow-branches">
+                        <span>Product</span>
+                        <span>Payment</span>
+                        <span>Kafka</span>
+                    </div>
+                    <div class="flow-node">Notification Email</div>
                 </div>
+            </section>
+
+            <section class="metrics-grid" aria-label="Dashboard metrics">
+                <article class="metric-card">
+                    <span>Products</span>
+                    <strong id="productCount">--</strong>
+                </article>
+                <article class="metric-card">
+                    <span>Orders</span>
+                    <strong id="orderCount">--</strong>
+                </article>
+                <article class="metric-card">
+                    <span>Cart items</span>
+                    <strong id="cartCount">0</strong>
+                </article>
+                <article class="metric-card">
+                    <span>Services up</span>
+                    <strong id="servicesCount">--</strong>
+                </article>
             </section>
         </header>
 
-        <main>
-            <section class="status-strip" id="toast" aria-live="polite">
-                Ready. Start the backend stack, then refresh data.
-            </section>
-
-            <section class="dashboard-grid">
-                <article class="panel profile-panel">
+        <main class="workspace">
+            <aside class="sidebar">
+                <section class="panel">
                     <div class="panel-heading">
                         <div>
                             <p class="eyebrow">Shopper</p>
-                            <h2>User profile</h2>
+                            <h2>Active user</h2>
                         </div>
                         <span class="badge" id="profileBadge">User #1</span>
                     </div>
 
-                    <label for="currentUserId">Current user ID</label>
+                    <label for="currentUserId">User ID</label>
                     <div class="inline-control">
                         <input id="currentUserId" type="number" min="1" value="1">
                         <button id="loadProfileButton" type="button">Load</button>
@@ -69,132 +100,167 @@
                         <span>Start services and refresh.</span>
                     </div>
 
-                    <form id="userForm" class="stacked-form">
-                        <h3>Create shopper</h3>
-                        <input id="newUserName" type="text" placeholder="Name" required>
-                        <input id="newUserEmail" type="email" placeholder="Email" required>
-                        <button class="primary-button" type="submit">Create user</button>
-                    </form>
-                </article>
+                    <details class="drawer-block">
+                        <summary>Create new shopper</summary>
+                        <form id="userForm" class="stacked-form">
+                            <input id="newUserName" type="text" placeholder="Name" required>
+                            <input id="newUserEmail" type="email" placeholder="Email" required>
+                            <button class="primary-button" type="submit">Create and select</button>
+                        </form>
+                    </details>
 
-                <article class="panel health-panel">
-                    <div class="panel-heading">
-                        <div>
-                            <p class="eyebrow">System</p>
-                            <h2>Service health</h2>
+                    <div class="mini-list-wrap">
+                        <div class="mini-list-heading">
+                            <strong>Known shoppers</strong>
+                            <button class="text-button" id="reloadUsersButton" type="button">Reload</button>
+                        </div>
+                        <div id="usersList" class="mini-list">
+                            <span class="muted">No users loaded.</span>
                         </div>
                     </div>
-                    <div id="healthList" class="health-list">
-                        <div class="health-row muted">Click "Check services".</div>
-                    </div>
-                    <p class="hint">
-                        If a service is down, the UI will keep running and show the failing call.
-                    </p>
-                </article>
-            </section>
+                </section>
 
-            <section class="panel endpoint-panel">
-                <div class="panel-heading">
-                    <div>
-                        <p class="eyebrow">Testing</p>
-                        <h2>Endpoint smoke test</h2>
-                    </div>
-                    <button id="runSmokeTestButton" type="button">Run smoke test</button>
-                </div>
-                <p class="hint">
-                    Runs the main gateway endpoints from the browser: profile, products,
-                    product creation, order placement, order history, and notification status.
-                </p>
-                <div id="endpointResults" class="test-list">
-                    <div class="test-row muted">No endpoint tests have run yet.</div>
-                </div>
-            </section>
-
-            <section class="content-grid">
-                <article class="panel products-panel">
-                    <div class="panel-heading">
-                        <div>
-                            <p class="eyebrow">Catalog</p>
-                            <h2>Products</h2>
-                        </div>
-                    </div>
-                    <div id="productsList" class="products-list"></div>
-
-                    <form id="productForm" class="stacked-form split-form">
-                        <h3>Add product</h3>
-                        <input id="productName" type="text" placeholder="Product name" required>
-                        <input id="productPrice" type="number" min="0.01" step="0.01" placeholder="Price" required>
-                        <input id="productStock" type="number" min="0" step="1" placeholder="Stock" required>
-                        <button class="primary-button" type="submit">Add product</button>
-                    </form>
-                </article>
-
-                <article class="panel order-panel">
+                <section class="panel cart-panel">
                     <div class="panel-heading">
                         <div>
                             <p class="eyebrow">Checkout</p>
-                            <h2>Place order</h2>
+                            <h2>Cart</h2>
+                        </div>
+                        <button class="text-button danger-text" id="clearCartButton" type="button">Clear</button>
+                    </div>
+
+                    <div id="cartItems" class="cart-items">
+                        <div class="empty-state">Your cart is empty.</div>
+                    </div>
+
+                    <div class="cart-summary" id="cartSummary">
+                        <span>Total</span>
+                        <strong>$0.00</strong>
+                    </div>
+
+                    <label for="paymentMethod">Payment method</label>
+                    <select id="paymentMethod">
+                        <option value="card">Card - confirmed</option>
+                        <option value="upi">UPI - confirmed</option>
+                        <option value="decline-card">Decline test path</option>
+                    </select>
+
+                    <button class="primary-button checkout-button" id="checkoutButton" type="button">
+                        Checkout cart
+                    </button>
+                    <p class="hint">Each cart line becomes one order because the backend order model is single-product.</p>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">System</p>
+                            <h2>Service map</h2>
+                        </div>
+                    </div>
+                    <div id="serviceMap" class="service-map"></div>
+                    <div id="healthList" class="health-list">
+                        <div class="health-row muted">Click Service health.</div>
+                    </div>
+                </section>
+            </aside>
+
+            <section class="main-stage">
+                <section class="panel catalog-panel" id="catalog">
+                    <div class="panel-heading catalog-heading">
+                        <div>
+                            <p class="eyebrow">Catalog</p>
+                            <h2>Product storefront</h2>
+                        </div>
+                        <div class="catalog-tools">
+                            <input id="productSearch" type="search" placeholder="Search products...">
+                            <select id="stockFilter" aria-label="Filter products">
+                                <option value="all">All products</option>
+                                <option value="in-stock">In stock</option>
+                                <option value="low-stock">Low stock</option>
+                                <option value="out-of-stock">Out of stock</option>
+                            </select>
                         </div>
                     </div>
 
-                    <form id="orderForm" class="stacked-form">
-                        <label for="orderUserId">User ID</label>
-                        <input id="orderUserId" type="number" min="1" value="1" required>
-
-                        <label for="orderEmail">Email</label>
-                        <input id="orderEmail" type="email" value="demo@shopease.local" required>
-
-                        <label for="orderProductId">Product ID</label>
-                        <input id="orderProductId" type="number" min="1" value="1" required>
-
-                        <label for="orderQuantity">Quantity</label>
-                        <input id="orderQuantity" type="number" min="1" value="1" required>
-
-                        <label for="paymentMethod">Payment method</label>
-                        <select id="paymentMethod" required>
-                            <option value="card">Card - confirm payment</option>
-                            <option value="upi">UPI - confirm payment</option>
-                            <option value="decline-card">Decline test path</option>
-                        </select>
-
-                        <button class="primary-button large-button" type="submit">Place order</button>
-                    </form>
-
-                    <div class="event-note">
-                        <strong>After success:</strong>
-                        Order Service reserves stock, Payment Service confirms payment,
-                        then Kafka sends the event to Notification Service.
+                    <div id="productsList" class="products-list">
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
                     </div>
-                </article>
-            </section>
 
-            <section class="panel orders-panel">
-                <div class="panel-heading">
-                    <div>
-                        <p class="eyebrow">History</p>
-                        <h2>Orders for selected user</h2>
+                    <details class="drawer-block product-drawer">
+                        <summary>Add product to Product Service</summary>
+                        <form id="productForm" class="product-form-grid">
+                            <input id="productName" type="text" placeholder="Product name" required>
+                            <input id="productPrice" type="number" min="0.01" step="0.01" placeholder="Price" required>
+                            <input id="productStock" type="number" min="0" step="1" placeholder="Stock" required>
+                            <button class="primary-button" type="submit">Add product</button>
+                        </form>
+                    </details>
+                </section>
+
+                <section class="panel orders-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">Orders</p>
+                            <h2>Order history</h2>
+                        </div>
+                        <button id="loadOrdersButton" type="button">Reload orders</button>
                     </div>
-                    <button id="loadOrdersButton" type="button">Reload orders</button>
-                </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Order</th>
-                                <th>Product</th>
-                                <th>Qty</th>
-                                <th>Total</th>
-                                <th>Status</th>
-                                <th>Created</th>
-                            </tr>
-                        </thead>
-                        <tbody id="ordersTable">
-                            <tr>
-                                <td colspan="6" class="empty-cell">No orders loaded yet.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Product</th>
+                                    <th>Qty</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Payment</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTable">
+                                <tr>
+                                    <td colspan="7" class="empty-cell">No orders loaded yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="split-panels" id="testing">
+                    <article class="panel endpoint-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">Testing</p>
+                                <h2>Endpoint smoke test</h2>
+                            </div>
+                            <button id="runSmokeTestButton" type="button">Run smoke test</button>
+                        </div>
+                        <p class="hint">
+                            Checks profile, products, product creation, order placement,
+                            order history, payment status, and notification status.
+                        </p>
+                        <div id="endpointResults" class="test-list">
+                            <div class="test-row muted">No endpoint tests have run yet.</div>
+                        </div>
+                    </article>
+
+                    <article class="panel api-console">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">Debug</p>
+                                <h2>Live API console</h2>
+                            </div>
+                            <button id="clearLogButton" type="button">Clear</button>
+                        </div>
+                        <div id="apiLog" class="api-log">
+                            <div class="log-row muted">API calls will appear here.</div>
+                        </div>
+                    </article>
+                </section>
             </section>
         </main>
     </div>
