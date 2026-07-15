@@ -257,6 +257,10 @@ h3 {
     margin-top: 20px;
 }
 
+.endpoint-panel {
+    margin-top: 20px;
+}
+
 .panel {
     border: 1px solid rgba(220, 227, 239, 0.88);
     border-radius: var(--radius);
@@ -325,7 +329,8 @@ h3 {
     gap: 0.65rem;
 }
 
-.health-row {
+.health-row,
+.test-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -336,7 +341,8 @@ h3 {
     border: 1px solid var(--line);
 }
 
-.health-row::after {
+.health-row::after,
+.test-row::after {
     content: attr(data-status);
     border-radius: 999px;
     padding: 0.25rem 0.55rem;
@@ -345,14 +351,28 @@ h3 {
     text-transform: uppercase;
 }
 
-.health-row.up::after {
+.health-row.up::after,
+.test-row.pass::after {
     color: #065f46;
     background: #d1fae5;
 }
 
-.health-row.down::after {
+.health-row.down::after,
+.test-row.fail::after {
     color: #991b1b;
     background: #fee2e2;
+}
+
+.test-list {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 1rem;
+}
+
+.test-row small {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--muted);
 }
 
 .muted {

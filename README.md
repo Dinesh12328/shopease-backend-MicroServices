@@ -101,8 +101,34 @@ The browser UI is available at <http://localhost:8080>. It lets you:
 - place confirmed or declined test orders
 - view order history for a user
 - check gateway and service health
+- run an endpoint smoke test from the Testing panel
 
 The UI is served by the API Gateway from `api-gateway/src/main/resources/static`, so it uses the same origin as the API routes and does not need separate CORS setup.
+
+## Endpoint smoke testing
+
+After the stack is running, you can test the main gateway endpoints from either the browser UI or PowerShell.
+
+From the UI:
+
+1. Open <http://localhost:8080>
+2. Click **Run endpoint tests** or **Run smoke test**
+
+From PowerShell:
+
+```powershell
+.\scripts\smoke-test.ps1
+```
+
+The smoke test checks:
+
+- API Gateway health
+- User profile lookup
+- Product listing
+- Product creation
+- Confirmed order placement
+- Order history lookup
+- Notification service status
 
 List products:
 

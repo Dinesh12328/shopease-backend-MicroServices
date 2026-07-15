@@ -2,6 +2,9 @@ package com.shopease.user.api;
 
 import com.shopease.user.domain.UserAccount;
 import com.shopease.user.domain.UserRepository;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,11 +33,13 @@ public class UserController {
 
     @PostMapping("/users")
     @ResponseStatus(HttpStatus.CREATED)
-    UserResponse create(@RequestBody CreateUserRequest request) {
+    UserResponse create(@Valid @RequestBody CreateUserRequest request) {
         return UserResponse.from(repository.save(new UserAccount(request.name(), request.email())));
     }
 
-    public record CreateUserRequest(String name, String email) {
+    public record CreateUserRequest(
+        @NotBlank String name,
+        @Email @NotBlank String email) {
     }
 
     public record UserResponse(Long id, String name, String email) {

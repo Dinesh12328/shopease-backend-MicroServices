@@ -19,6 +19,7 @@
                 </div>
                 <div class="topbar-actions">
                     <button class="ghost-button" id="refreshButton" type="button">Refresh data</button>
+                    <button class="ghost-button" id="endpointTestButton" type="button">Run endpoint tests</button>
                     <button class="primary-button" id="healthButton" type="button">Check services</button>
                 </div>
             </nav>
@@ -84,12 +85,29 @@
                         </div>
                     </div>
                     <div id="healthList" class="health-list">
-                        <div class="health-row muted">Click “Check services”.</div>
+                        <div class="health-row muted">Click "Check services".</div>
                     </div>
                     <p class="hint">
                         If a service is down, the UI will keep running and show the failing call.
                     </p>
                 </article>
+            </section>
+
+            <section class="panel endpoint-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Testing</p>
+                        <h2>Endpoint smoke test</h2>
+                    </div>
+                    <button id="runSmokeTestButton" type="button">Run smoke test</button>
+                </div>
+                <p class="hint">
+                    Runs the main gateway endpoints from the browser: profile, products,
+                    product creation, order placement, order history, and notification status.
+                </p>
+                <div id="endpointResults" class="test-list">
+                    <div class="test-row muted">No endpoint tests have run yet.</div>
+                </div>
             </section>
 
             <section class="content-grid">

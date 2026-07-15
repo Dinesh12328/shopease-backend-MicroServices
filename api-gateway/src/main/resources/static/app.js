@@ -21,9 +21,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function bindEvents() {
     $("#refreshButton").addEventListener("click", loadDashboard);
+    $("#endpointTestButton").addEventListener("click", runEndpointSmokeTest);
     $("#healthButton").addEventListener("click", checkServices);
     $("#loadProfileButton").addEventListener("click", loadProfile);
     $("#loadOrdersButton").addEventListener("click", loadOrders);
+    $("#runSmokeTestButton").addEventListener("click", runEndpointSmokeTest);
     $("#currentUserId").addEventListener("change", () => {
         $("#orderUserId").value = $("#currentUserId").value || 1;
         loadProfile();
@@ -274,6 +276,132 @@ async function checkServices() {
             <span>${service.name}</span>
         </div>
     `).join("");
+}
+
+async function runEndpointSmokeTest() {
+    const buttons = [$("#endpointTestButton"), $("#runSmokeTestButton")];
+    buttons.forEach((button) => setBusy(button, true, "Testing..."));
+
+    const results = [];
+    let createdProduct = null;
+    let createdOrder = null;
+
+    const run = async (name, check) => {
+        results.push({name, status: "RUNNING", detail: "Checking..."});
+        renderTestResults(results);
+
+        try {
+            const detail = await check();
+            results[results.length - 1] = {name, status: "PASS", detail};
+        } catch (error) {
+            results[results.length - 1] = {name, status: "FAIL", detail: error.message};
+        }
+
+        renderTestResults(results);
+    };
+
+    showMessage("Running endpoint smoke test...");
+
+    await run("Gateway health", async () => {
+        const health = await api("/actuator/health");
+        return `Gateway status: ${health?.status || "UP"}`;
+    });
+
+    await run("Load user profile", async () => {
+        const userId = Number($("#currentUserId").value || 1);
+        const profile = await api("/users/api/profile", {
+            headers: {"X-User-Id": String(userId)},
+        });
+        state.profile = profile;
+        $("#orderUserId").value = profile.id;
+        $("#orderEmail").value = profile.email;
+        return `Loaded ${profile.email}`;
+    });
+
+    await run("List products", async () => {
+        state.products = await api("/products/api/products");
+        renderProducts();
+        return `${state.products.length} product(s) available`;
+    });
+
+    await run("Create test product", async () => {
+        const stamp = new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14);
+        createdProduct = await api("/products/api/products", {
+            method: "POST",
+            body: JSON.stringify({
+                name: `Smoke Test Item ${stamp}`,
+                price: 19.99,
+                stock: 5,
+            }),
+        });
+        $("#orderProductId").value = createdProduct.id;
+        return `Created product #${createdProduct.id}`;
+    });
+
+    await run("Place confirmed order", async () => {
+        const productId = createdProduct?.id || state.products[0]?.id;
+        if (!productId) {
+            throw new Error("No product available for order test");
+        }
+
+        createdOrder = await api("/orders/api/orders", {
+            method: "POST",
+            body: JSON.stringify({
+                userId: Number($("#orderUserId").value || $("#currentUserId").value || 1),
+                userEmail: $("#orderEmail").value.trim() || state.profile?.email || "demo@shopease.local",
+                productId,
+                quantity: 1,
+                paymentMethod: "card",
+            }),
+        });
+        return `Confirmed order #${createdOrder.id}`;
+    });
+
+    await run("Load order history", async () => {
+        const userId = createdOrder?.userId || Number($("#orderUserId").value || 1);
+        const orders = await api(`/orders/api/orders?userId=${encodeURIComponent(userId)}`);
+        renderOrders(orders);
+        return `${orders.length} order(s) returned`;
+    });
+
+    await run("Notification status", async () => {
+        const status = await api("/notifications/api/notifications/status");
+        return `${status.service}; mail enabled: ${status.mailEnabled}`;
+    });
+
+    await Promise.allSettled([loadProducts(), loadOrders(), checkServices()]);
+
+    const failures = results.filter((result) => result.status === "FAIL");
+    if (failures.length) {
+        showMessage(`${failures.length} endpoint check(s) failed. See the Testing panel.`, "error");
+    } else {
+        showMessage("All endpoint smoke tests passed.", "success");
+    }
+
+    buttons.forEach((button) => setBusy(button, false));
+}
+
+function renderTestResults(results) {
+    if (!results.length) {
+        $("#endpointResults").innerHTML = `<div class="test-row muted">No endpoint tests have run yet.</div>`;
+        return;
+    }
+
+    $("#endpointResults").innerHTML = results.map((result) => {
+        const cssClass = result.status === "PASS"
+            ? "pass"
+            : result.status === "FAIL"
+                ? "fail"
+                : "muted";
+        return `
+            <div class="test-row ${cssClass}" data-status="${escapeHtml(result.status)}">
+                <span>
+                    ${escapeHtml(result.name)}
+                    <small>${escapeHtml(result.detail)}</small>
+                </span>
+            </div>
+        `;
+    }).join("");
 }
 
 function showMessage(message, type = "info") {
