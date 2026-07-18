@@ -278,6 +278,50 @@ h2 {
     backdrop-filter: blur(18px);
 }
 
+.launch-card {
+    align-content: start;
+}
+
+.launch-card h2 {
+    color: #fff;
+}
+
+.launch-card p,
+.launch-card li {
+    color: rgba(255, 255, 255, 0.72);
+    line-height: 1.65;
+}
+
+.launch-card ol {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.launch-card code {
+    border-radius: 9px;
+    padding: 0.15rem 0.35rem;
+    color: #e0f2fe;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.launch-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.4rem;
+}
+
+.launch-links a {
+    border-radius: 16px;
+    padding: 0.72rem;
+    color: #0f172a;
+    background: #fff;
+    text-align: center;
+    font-weight: 900;
+}
+
 .flow-node,
 .flow-branches span {
     border-radius: 18px;
@@ -864,7 +908,8 @@ th {
     }
 
     .flow-branches,
-    .service-map {
+    .service-map,
+    .launch-links {
         grid-template-columns: 1fr;
     }
 

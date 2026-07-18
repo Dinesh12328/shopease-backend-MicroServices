@@ -30,12 +30,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function bindEvents() {
     $("#refreshButton").addEventListener("click", loadDashboard);
-    $("#endpointTestButton").addEventListener("click", runEndpointSmokeTest);
+    $("#endpointTestButton").addEventListener("click", runEndpointVerification);
     $("#healthButton").addEventListener("click", checkServices);
     $("#loadProfileButton").addEventListener("click", loadProfile);
     $("#reloadUsersButton").addEventListener("click", loadUsers);
     $("#loadOrdersButton").addEventListener("click", loadOrders);
-    $("#runSmokeTestButton").addEventListener("click", runEndpointSmokeTest);
+    $("#runSmokeTestButton").addEventListener("click", runEndpointVerification);
     $("#clearLogButton").addEventListener("click", clearApiLog);
     $("#checkoutButton").addEventListener("click", checkoutCart);
     $("#clearCartButton").addEventListener("click", clearCart);
@@ -577,9 +577,9 @@ function renderServiceMap() {
     }).join("");
 }
 
-async function runEndpointSmokeTest() {
+async function runEndpointVerification() {
     const buttons = [$("#endpointTestButton"), $("#runSmokeTestButton")];
-    buttons.forEach((button) => setBusy(button, true, "Testing..."));
+    buttons.forEach((button) => setBusy(button, true, "Checking..."));
 
     state.endpointResults = [];
     let createdProduct = null;
@@ -599,7 +599,7 @@ async function runEndpointSmokeTest() {
         renderTestResults();
     };
 
-    toast("Running endpoint smoke test...");
+    toast("Running endpoint verification...");
 
     await run("Gateway health", async () => {
         const health = await api("/actuator/health");
@@ -630,7 +630,7 @@ async function runEndpointSmokeTest() {
         createdProduct = await api("/products/api/products", {
             method: "POST",
             body: JSON.stringify({
-                name: `Smoke Test Item ${stamp}`,
+                name: `Verification Item ${stamp}`,
                 price: 19.99,
                 stock: 5,
             }),
@@ -682,9 +682,9 @@ async function runEndpointSmokeTest() {
 
     const failures = state.endpointResults.filter((result) => result.status === "FAIL");
     if (failures.length) {
-        toast(`${failures.length} endpoint check(s) failed. See the Testing panel.`, "error");
+        toast(`${failures.length} endpoint check(s) failed. See the verification panel.`, "error");
     } else {
-        toast("All endpoint smoke tests passed.", "success");
+        toast("All endpoint checks passed.", "success");
     }
 
     buttons.forEach((button) => setBusy(button, false));

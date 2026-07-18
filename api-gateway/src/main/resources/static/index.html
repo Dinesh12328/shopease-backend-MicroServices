@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ShopEase Interactive Console</title>
+    <title>ShopEase Microservices Platform</title>
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -16,45 +16,46 @@
                     <span class="brand-mark">SE</span>
                     <span>
                         <strong>ShopEase</strong>
-                        <small>Interactive Microservices Storefront</small>
+                        <small>Microservices Commerce Dashboard</small>
                     </span>
                 </a>
 
                 <div class="topbar-actions">
                     <span class="system-pill" id="globalStatus">Checking services...</span>
                     <button class="ghost-button" id="refreshButton" type="button">Refresh</button>
-                    <button class="ghost-button" id="endpointTestButton" type="button">Run tests</button>
+                    <button class="ghost-button" id="endpointTestButton" type="button">Verify endpoints</button>
                     <button class="primary-button" id="healthButton" type="button">Service health</button>
                 </div>
             </nav>
 
             <section class="hero-grid" id="top">
                 <div class="hero-copy-wrap">
-                    <p class="eyebrow">API Gateway frontend</p>
-                    <h1>Shop, checkout, test APIs, and watch each microservice respond.</h1>
+                    <p class="eyebrow">API Gateway dashboard</p>
+                    <h1>Manage products, cart checkout, orders, and service health.</h1>
                     <p class="hero-copy">
-                        This is a real interactive UI served by the Gateway. Browse products,
-                        add them to cart, place orders, test payment paths, inspect health,
-                        and follow API calls in the live console.
+                        ShopEase is served by the Gateway and connected to the backend services.
+                        Use this dashboard to work with catalog data, place orders, check payment
+                        results, and review API activity in one place.
                     </p>
                     <div class="hero-actions">
-                        <a class="primary-button link-button" href="#catalog">Start shopping</a>
-                        <a class="ghost-button link-button" href="#testing">Open endpoint tests</a>
+                        <a class="primary-button link-button" href="#catalog">Open catalog</a>
+                        <a class="ghost-button link-button" href="#testing">Verify services</a>
                     </div>
                 </div>
 
-                <div class="service-flow-card">
-                    <div class="flow-node active">Browser UI</div>
-                    <div class="flow-line"></div>
-                    <div class="flow-node">API Gateway</div>
-                    <div class="flow-line"></div>
-                    <div class="flow-node">Order Service</div>
-                    <div class="flow-branches">
-                        <span>Product</span>
-                        <span>Payment</span>
-                        <span>Kafka</span>
+                <div class="service-flow-card launch-card">
+                    <h2>Runtime checklist</h2>
+                    <p>Start the Docker stack first, then use this dashboard from the Gateway.</p>
+                    <ol>
+                        <li>Run <code>docker compose up --build</code></li>
+                        <li>Open <code>localhost:8080</code></li>
+                        <li>Check Eureka if any service is down</li>
+                    </ol>
+                    <div class="launch-links">
+                        <a href="/actuator/health">Gateway health</a>
+                        <a href="http://localhost:8761">Eureka</a>
+                        <a href="http://localhost:8025">MailHog</a>
                     </div>
-                    <div class="flow-node">Notification Email</div>
                 </div>
             </section>
 
@@ -142,7 +143,7 @@
                     <select id="paymentMethod">
                         <option value="card">Card - confirmed</option>
                         <option value="upi">UPI - confirmed</option>
-                        <option value="decline-card">Decline test path</option>
+                        <option value="decline-card">Declined payment scenario</option>
                     </select>
 
                     <button class="primary-button checkout-button" id="checkoutButton" type="button">
@@ -170,7 +171,7 @@
                     <div class="panel-heading catalog-heading">
                         <div>
                             <p class="eyebrow">Catalog</p>
-                            <h2>Product storefront</h2>
+                            <h2>Product catalog</h2>
                         </div>
                         <div class="catalog-tools">
                             <input id="productSearch" type="search" placeholder="Search products...">
@@ -234,10 +235,10 @@
                     <article class="panel endpoint-panel">
                         <div class="panel-heading">
                             <div>
-                                <p class="eyebrow">Testing</p>
-                                <h2>Endpoint smoke test</h2>
+                                <p class="eyebrow">Verification</p>
+                                <h2>Endpoint checks</h2>
                             </div>
-                            <button id="runSmokeTestButton" type="button">Run smoke test</button>
+                            <button id="runSmokeTestButton" type="button">Run verification</button>
                         </div>
                         <p class="hint">
                             Checks profile, products, product creation, order placement,
@@ -251,7 +252,7 @@
                     <article class="panel api-console">
                         <div class="panel-heading">
                             <div>
-                                <p class="eyebrow">Debug</p>
+                                <p class="eyebrow">Activity</p>
                                 <h2>Live API console</h2>
                             </div>
                             <button id="clearLogButton" type="button">Clear</button>
